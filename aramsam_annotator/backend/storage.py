@@ -69,11 +69,22 @@ class AnnotationRepository:
             return True
         if directory is None:
             return False
+
         directory, image = Path(directory), Path(image)
+
         if self.yolo:
-            return ((directory / 'images' / image.name).is_file()
-                    and (directory / 'labels' / f'{image.stem}.txt').is_file())
-        return (directory / f'{image.stem}_annots' / 'log.json').is_file()
+            return (
+                (directory / "images" / image.name).is_file()
+                and (directory / "labels" / f"{image.stem}.txt").is_file()
+                and (directory / "control_images" / f"{image.stem}_control.jpg").is_file()
+            )
+
+        annotation_dir = directory / f"{image.stem}_annots"
+
+        return (
+            (annotation_dir / "log.json").is_file()
+            and (annotation_dir / "annotations.jpg").is_file()
+        )
 
     def save(self, annotation, directory, suffix=None):
         if annotation is None or not self.settings.do_save:
